@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>Twitch Streak Rotator</h1>
+  <div id="banner" class="banner" hidden></div>
+  <div id="status" class="status"></div>
+
+  <details open>
+    <summary>Что делать в этой вкладке</summary>
+    <div id="actList" class="list"></div>
+    <div class="muted">Выше — важнее: если у верхнего есть работа, он прерывает остальные; нет работы — берётся следующий. Перетаскивайте строки.</div>
+  </details>
+  <button id="toggle"></button>
+
+  <details open>
+    <summary>Серии стримеров <span id="streakCount" class="muted"></span></summary>
+    <label>Порядок сбора
+      <select id="orderMode">
+        <option value="save-first">«Сохраните серию» первыми, дальше по списку</option>
+        <option value="list">Как в списке отслеживаемых (сверху вниз)</option>
+        <option value="longest">Сначала самая длинная серия</option>
+        <option value="viewers-desc">Сначала где больше зрителей</option>
+        <option value="viewers-asc">Сначала где меньше зрителей</option>
+        <option value="custom">Свой порядок (перетаскивание)</option>
+      </select>
+    </label>
+    <div id="orderHint" class="muted"></div>
+    <div id="streamList" class="list"></div>
+    <div class="row2">
+      <input id="exInput" type="text" placeholder="логин канала, который не трогать">
+      <button id="exAdd" class="small">Исключить</button>
+    </div>
+    <div id="exList" class="chips"></div>
+  </details>
+
+  <details open>
+    <summary>Бейджи</summary>
+    <div id="badgeSummary" class="muted"></div>
+    <div id="badgeList" class="list"></div>
+    <details id="manual"><summary id="manualTitle"></summary><div id="manualList" class="list"></div></details>
+    <div class="row2">
+      <button id="refresh" class="small">Обновить список</button>
+      <button id="resetOrder" class="small ghost">Сбросить порядок</button>
+      <span id="syncInfo" class="muted"></span>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Дропсы <span id="dropsCount" class="muted"></span></summary>
+    <div id="dropsHint" class="muted"></div>
+    <div id="dropsList" class="list"></div>
+    <div class="row2">
+      <button id="openInv" class="small">Открыть инвентарь дропсов</button>
+      <span id="dropsInfo" class="muted"></span>
+    </div>
+  </details>
+
+  <details>
+    <summary>Настройки</summary>
+    <label>Смотреть канал максимум (мин)
+      <input id="watchMinutes" type="number" min="1" max="60"></label>
+    <label>Проверять серии, если их нет (мин)
+      <input id="checkMinutes" type="number" min="1" max="60"></label>
+    <label>Не возвращаться на канал (мин)
+      <input id="cooldownMinutes" type="number" min="1" max="1440"></label>
+    <label class="row"><input id="autoClaim" type="checkbox"> Собирать баллы канала</label>
+    <label class="row"><input id="useNotifications" type="checkbox"> Проверять уведомления о прерванных сериях</label>
+    <label class="row"><input id="returnHome" type="checkbox"> Возвращаться на исходный канал</label>
+    <label class="row"><input id="debug" type="checkbox"> Подробные логи (для разбора проблем)</label>
+    <label class="row"><input id="supportAuthor" type="checkbox"> Поддержать автора: заходить на канал Quantum075, когда он в эфире (раз в день, в последнюю очередь)</label>
+  </details>
+
+  <details>
+    <summary>Диагностика</summary>
+    <div class="muted">Если что-то идёт не так: включите «Подробные логи» в настройках, повторите проблему и пришлите разработчику эти данные.</div>
+    <div class="row2"><button id="diag" class="small">Скопировать диагностику</button><span id="diagInfo" class="muted"></span></div>
+    <textarea id="diagText" rows="3" hidden></textarea>
+  </details>
+
+  <details>
+    <summary>Резервная копия</summary>
+    <div class="muted">Настройки, выбор, порядок и прогресс автоматически копируются в облако Chrome (если включена синхронизация) и возвращаются после переустановки. Для надёжности можно сохранить копию вручную.</div>
+    <textarea id="bkText" rows="4" placeholder="Здесь появится копия или вставьте сюда свою"></textarea>
+    <div class="row2">
+      <button id="bkExport" class="small">Скопировать</button>
+      <button id="bkImport" class="small ghost">Восстановить из текста</button>
+      <span id="bkInfo" class="muted"></span>
+    </div>
+  </details>
+
+  <details>
+    <summary>Журнал</summary>
+    <pre id="log"></pre>
+  </details>
+
+  <div class="footer">Made by <a href="https://www.twitch.tv/quantum075" target="_blank" rel="noopener">Quantum075</a></div>
+  <script src="core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
