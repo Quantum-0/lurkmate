@@ -1,0 +1,86 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm test
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      # Всё, что подключает расширение: манифест, его скрипты и файлы popup.
+      # Новый файл расширения нужно вписать сюда, иначе он не попадёт в релиз.
+      FILES: manifest.json background.js config.js content.js core.js popup.css popup.html popup.js server.js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Сверить версию с манифестом
+        id: version
+        run: |
+          manifest=$(node -p "require('./manifest.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            # Ручной запуск с ветки: тег создаётся на текущем коммите
+            tag="v$manifest"
+            if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+              echo "::error::Тег $tag уже существует — запустите workflow на нём или поднимите версию в manifest.json"
+              exit 1
+            fi
+          fi
+          if [[ "$tag" != "v$manifest" ]]; then
+            echo "::error::Тег $tag не совпадает с версией в manifest.json ($manifest)"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$manifest" >> "$GITHUB_OUTPUT"
+
+      - name: Собрать архив
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # zip пропускает отсутствующий файл с одним лишь предупреждением — проверяем список сами
+          for f in $FILES; do
+            [[ -f "$f" ]] || { echo "::error file=$f::Нет файла — проверьте FILES"; exit 1; }
+          done
+          zip -X "lurkmate-$VERSION.zip" $FILES
+
+      - name: Опубликовать релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          asset="lurkmate-$VERSION.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Повторный запуск: обновляем архив в уже созданном релизе
+            gh release upload "$TAG" "$asset" --clobber
+          else
+            gh release create "$TAG" "$asset" --title "LurkMate $VERSION" --target "$GITHUB_SHA" --notes "$(cat <<EOF
+          ## Установка
+
+          1. Скачайте **$asset** и распакуйте в постоянную папку.
+          2. Откройте chrome://extensions и включите «Режим разработчика».
+          3. Нажмите «Загрузить распакованное расширение» и выберите папку с manifest.json.
+
+          При обновлении замените файлы в папке и нажмите ⟳ на карточке расширения — настройки и прогресс сохранятся. Подробности — в [README](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${TAG}/README.md#установка).
+          EOF
+          )"
+          fi
