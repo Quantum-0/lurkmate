@@ -121,3 +121,20 @@ ID расширения зафиксирован ключом `key` в мани�
 3. Остановки движка при обязательном обновлении.
 
 Пути и форма ответов сервиса — в `config.js`. MV3 запрещает загружать и исполнять код с сервера: вся логика остаётся в расширении.
+
+### Целевой контракт с сервисом
+
+Не реализован: ни пути в `config.js`, ни серверная часть пока не соответствуют ему. Базовый адрес — `SERVER_BASE`; все пути — под `/api/lurkmate/v1`; заголовки — `X-Extension-Version` и `Authorization: Bearer <token>`; поля ответов — в snake_case.
+
+| Метод и путь | Авторизация | Что делает |
+|---|---|---|
+| `GET /version` | нет | `{latest, min_supported, url, notes}` — последний релиз |
+| `POST /pair` | код | `{code, device_name, extension_version}` → `{token, device_id, user}` |
+| `POST /unpair` | Bearer | отозвать токен этого устройства |
+| `GET /entitlements` | Bearer | `{allowed, plan, limits, usage, expires_at, boosty_url}` |
+| `POST /events` | Bearer | `{events: [...]}` → `{accepted, duplicates, usage}` |
+| `GET /settings`, `PUT /settings` | Bearer | документ состояния: `{state, revision}`; запись с `base_revision`, конфликт — `409 {current}` |
+
+Вход — через `chrome.identity.launchWebAuthFlow`: страница `/lurkmate/link` сервиса после подтверждения возвращает в redirect одноразовый код, расширение меняет его на токен через `POST /pair`. Запасной способ — ввод кода с сайта вручную.
+
+Демо-лимиты задаёт сервер: `streaks` — 3 за 24 часа, `badges` и `drops` — 2 за 7 суток, окна скользящие.

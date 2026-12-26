@@ -91,6 +91,8 @@ npm install && npm test
 
 Тесты проверяют логику на имитации страницы и живой Twitch не заменяют. Устройство движка, структура состояния и заметки по разметке Twitch — в [docs/dev-notes.md](docs/dev-notes.md).
 
-## Данные и товарные знаки
+## Лицензия
 
-Условия бейджей берутся из открытого каталога [streamdatabase](https://www.streamdatabase.com/twitch/global-badges). Twitch — товарный знак Twitch Interactive, Inc.
+Все права защищены. Исходный код опубликован для установки и изучения; право на распространение и изменение не предоставляется.
+
+Twitch — товарный знак Twitch Interactive, Inc.
