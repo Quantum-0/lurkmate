@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Twitch Streak Rotator",
+  "name": "LurkMate",
   "version": "1.5.0",
-  "description": "Ротирует каналы в одной вкладке Twitch, чтобы собирать серии просмотров, забирает баллы канала и (опционально) фармит бесплатные бейджи за просмотр.",
+  "description": "Собирает в одной вкладке Twitch серии просмотров, баллы канала, бесплатные бейджи за просмотр и Drops.",
   "permissions": [
     "storage",
     "tabs",
@@ -19,7 +19,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Twitch Streak Rotator"
+    "default_title": "LurkMate"
   },
   "content_scripts": [
     {

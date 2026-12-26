@@ -1,5 +1,5 @@
 {
-  "name": "twitch-streak-rotator",
+  "name": "lurkmate",
   "private": true,
   "description": "Расширение собирается без сборки; package.json нужен только для тестов",
   "scripts": { "test": "node tests/core.test.js && node tests/dom.test.js && node tests/server.test.js" },

@@ -1638,7 +1638,7 @@
   function renderWidget() {
     if (!widget) return;
     if (!isActive()) {
-      widget.s.textContent = 'Streak Rotator';
+      widget.s.textContent = 'LurkMate';
       widget.b.textContent = 'Запустить в этой вкладке';
       widget.b.className = '';
       return;
